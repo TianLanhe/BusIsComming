@@ -1,3 +1,4 @@
+import java.io.File
 import java.util.Properties
 
 plugins {
@@ -12,6 +13,21 @@ val localProperties = Properties().apply {
         }
     }
 }
+
+val releaseSigningProperties = System.getenv("BUSISCOMING_SIGNING_PROPERTIES")
+    ?.takeIf { it.isNotBlank() }
+    ?.let { path ->
+        val file = rootProject.file(path)
+        require(file.isFile) { "Release signing configuration is unavailable." }
+        Properties().apply {
+            file.reader(Charsets.UTF_8).use { load(it) }
+            listOf("storeFile", "storePassword", "keyAlias", "keyPassword").forEach { key ->
+                require(!getProperty(key).isNullOrEmpty()) { "Missing release signing field: $key" }
+            }
+            val store = File(getProperty("storeFile"))
+            setProperty("storeFile", if (store.isAbsolute) store.path else file.parentFile.resolve(store.path).path)
+        }
+    }
 
 fun String.asBuildConfigString(): String {
     return "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
@@ -52,8 +68,22 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        if (releaseSigningProperties != null) {
+            create("localRelease") {
+                storeFile = file(releaseSigningProperties.getProperty("storeFile"))
+                storePassword = releaseSigningProperties.getProperty("storePassword")
+                keyAlias = releaseSigningProperties.getProperty("keyAlias")
+                keyPassword = releaseSigningProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (releaseSigningProperties != null) {
+                signingConfig = signingConfigs.getByName("localRelease")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

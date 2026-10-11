@@ -1,0 +1,4 @@
+interface:
+  display_name: "BusIsComing 版本升級"
+  short_description: "為 BusIsComing 評估改動、確認升級級別，或按指定版本升版"
+  default_prompt: "使用 $bump-busiscoming-version 為本 App 升級。"

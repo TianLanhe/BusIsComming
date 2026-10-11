@@ -1,0 +1,4 @@
+interface:
+  display_name: "BusIsComing Google Play 發佈"
+  short_description: "升版、生成三語版本說明並提交 Google Play 正式版審核"
+  default_prompt: "使用 $publish-busiscoming-play 為 BusIsComing 升版並提交 Google Play 正式版審核。"
